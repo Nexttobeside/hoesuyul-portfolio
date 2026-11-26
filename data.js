@@ -1,6 +1,6 @@
 /* 회수율 포트폴리오 계산기 종목 데이터. tool-data-export.py가 만든 파일이라 직접 고치지 않는다. */
 window.HS_DATA = {
- "generated": "2026-11-25",
+ "generated": "2026-11-26",
  "deposit": {
   "rate": 3.39,
   "label": "2026년 9월, 잠정"
@@ -489,6 +489,28 @@ window.HS_DATA = {
    "payout": "4% → 34%",
    "trend": "상승",
    "basis": "첫 카드: 2027 회계연도 2분기 10-Q 기준",
+   "whtNote": null
+  },
+  {
+   "t": "ORCL",
+   "name": "오라클",
+   "kind": "stock",
+   "sector": "정보기술",
+   "post": 10001,
+   "baseDate": "2026-11-25",
+   "basePrice": 103.88,
+   "dps": 2.0,
+   "sd": -0.0640536,
+   "gA": 0.343457,
+   "gALabel": null,
+   "gB": 0.443708,
+   "gBLabel": null,
+   "shares": 3023736000,
+   "base": -28720,
+   "financial": false,
+   "payout": "293% → 34%",
+   "trend": "하락",
+   "basis": "첫 카드: 2027 회계연도 1분기 10-Q 기준",
    "whtNote": null
   },
   {
