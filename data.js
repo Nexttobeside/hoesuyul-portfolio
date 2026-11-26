@@ -1,6 +1,6 @@
 /* 회수율 포트폴리오 계산기 종목 데이터. tool-data-export.py가 만든 파일이라 직접 고치지 않는다. */
 window.HS_DATA = {
- "generated": "2026-11-21",
+ "generated": "2026-11-25",
  "deposit": {
   "rate": 3.39,
   "label": "2026년 9월, 잠정"
@@ -313,6 +313,28 @@ window.HS_DATA = {
    "payout": "65% → 85%",
    "trend": "상승",
    "basis": "2026년 3분기 10-Q 기준",
+   "whtNote": null
+  },
+  {
+   "t": "KO",
+   "name": "코카콜라",
+   "kind": "stock",
+   "sector": "필수소비재",
+   "post": 9992,
+   "baseDate": "2026-11-24",
+   "basePrice": 97.62,
+   "dps": 2.1,
+   "sd": -6.823e-05,
+   "gA": 0.101846,
+   "gALabel": null,
+   "gB": 0.055472,
+   "gBLabel": null,
+   "shares": 4301902335,
+   "base": 14282,
+   "financial": false,
+   "payout": "75% → 73%",
+   "trend": "유지",
+   "basis": "첫 카드: 2026년 3분기 10-Q 기준",
    "whtNote": null
   },
   {
