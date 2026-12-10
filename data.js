@@ -1,9 +1,9 @@
 /* 회수율 포트폴리오 계산기 종목 데이터. tool-data-export.py가 만든 파일이라 직접 고치지 않는다. */
 window.HS_DATA = {
- "generated": "2026-11-26",
+ "generated": "2026-12-10",
  "deposit": {
-  "rate": 3.39,
-  "label": "2026년 9월, 잠정"
+  "rate": 3.56,
+  "label": "2026년 10월, 잠정"
  },
  "source": "한국은행 예금은행 정기예금 가중평균금리(신규취급액 기준)",
  "stocks": [
@@ -475,20 +475,20 @@ window.HS_DATA = {
    "kind": "stock",
    "sector": "정보기술",
    "post": 9756,
-   "baseDate": "2026-10-23",
-   "basePrice": 210.96,
+   "baseDate": "2026-12-09",
+   "basePrice": 132.82,
    "dps": 0.52,
-   "sd": 0.00821456,
-   "gA": 1.234202,
+   "sd": 0.0099568,
+   "gA": 1.482525,
    "gALabel": null,
-   "gB": 0.694961,
+   "gB": 0.708617,
    "gBLabel": null,
-   "shares": 24147000000,
-   "base": 127006,
+   "shares": 24063000000,
+   "base": 148723,
    "financial": false,
    "payout": "4% → 34%",
    "trend": "상승",
-   "basis": "첫 카드: 2027 회계연도 2분기 10-Q 기준",
+   "basis": "2027 회계연도 3분기 10-Q 기준",
    "whtNote": null
   },
   {
