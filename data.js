@@ -19,7 +19,7 @@ window.HS_DATA = {
    "sd": 0.01652444,
    "gA": 0.072757,
    "gALabel": null,
-   "gB": 0.108377,
+   "gB": 0.104246,
    "gBLabel": null,
    "shares": 14532182000,
    "base": 136056,
