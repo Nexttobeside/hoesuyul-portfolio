@@ -1,6 +1,6 @@
 /* 회수율 포트폴리오 계산기 종목 데이터. tool-data-export.py가 만든 파일이라 직접 고치지 않는다. */
 window.HS_DATA = {
- "generated": "2026-12-10",
+ "generated": "2026-12-11",
  "deposit": {
   "rate": 3.56,
   "label": "2026년 10월, 잠정"
@@ -93,6 +93,28 @@ window.HS_DATA = {
    "payout": "92% → 59%",
    "trend": "하락",
    "basis": "첫 카드: 2026 회계연도 3분기 10-Q 기준",
+   "whtNote": null
+  },
+  {
+   "t": "BKNG",
+   "name": "부킹홀딩스",
+   "kind": "stock",
+   "sector": "경기소비재",
+   "post": null,
+   "baseDate": "2026-12-10",
+   "basePrice": 151.58,
+   "dps": 1.644,
+   "sd": 0.07711668,
+   "gA": 0.30951,
+   "gALabel": null,
+   "gB": 0.085495,
+   "gBLabel": null,
+   "shares": 743701257,
+   "base": 9237,
+   "financial": false,
+   "payout": "0% → 132%",
+   "trend": "상승",
+   "basis": "첫 카드: 2026년 3분기 10-Q 기준",
    "whtNote": null
   },
   {
