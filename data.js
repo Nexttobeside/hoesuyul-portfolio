@@ -364,7 +364,7 @@ window.HS_DATA = {
    "name": "일라이릴리",
    "kind": "stock",
    "sector": "헬스케어",
-   "post": null,
+   "post": 10034,
    "baseDate": "2026-12-10",
    "basePrice": 1369.98,
    "dps": 6.92,
