@@ -1,6 +1,6 @@
 /* 회수율 포트폴리오 계산기 종목 데이터. tool-data-export.py가 만든 파일이라 직접 고치지 않는다. */
 window.HS_DATA = {
- "generated": "2026-12-11",
+ "generated": "2026-12-12",
  "deposit": {
   "rate": 3.56,
   "label": "2026년 10월, 잠정"
@@ -356,6 +356,28 @@ window.HS_DATA = {
    "financial": false,
    "payout": "75% → 73%",
    "trend": "유지",
+   "basis": "첫 카드: 2026년 3분기 10-Q 기준",
+   "whtNote": null
+  },
+  {
+   "t": "LLY",
+   "name": "일라이릴리",
+   "kind": "stock",
+   "sector": "헬스케어",
+   "post": null,
+   "baseDate": "2026-12-10",
+   "basePrice": 1369.98,
+   "dps": 6.92,
+   "sd": 0.00518071,
+   "gA": 0.462216,
+   "gALabel": null,
+   "gB": 0.420602,
+   "gBLabel": null,
+   "shares": 890745031,
+   "base": 19661,
+   "financial": false,
+   "payout": "78% → 46%",
+   "trend": "하락",
    "basis": "첫 카드: 2026년 3분기 10-Q 기준",
    "whtNote": null
   },
