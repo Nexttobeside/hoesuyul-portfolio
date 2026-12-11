@@ -100,7 +100,7 @@ window.HS_DATA = {
    "name": "부킹홀딩스",
    "kind": "stock",
    "sector": "경기소비재",
-   "post": null,
+   "post": 10023,
    "baseDate": "2026-12-10",
    "basePrice": 151.58,
    "dps": 1.644,
