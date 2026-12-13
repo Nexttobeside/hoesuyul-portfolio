@@ -144,7 +144,7 @@ window.HS_DATA = {
    "name": "코스트코",
    "kind": "stock",
    "sector": "필수소비재",
-   "post": null,
+   "post": 10045,
    "baseDate": "2026-12-11",
    "basePrice": 1048.88,
    "dps": 5.71,
