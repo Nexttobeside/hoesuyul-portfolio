@@ -1,6 +1,6 @@
 /* 회수율 포트폴리오 계산기 종목 데이터. tool-data-export.py가 만든 파일이라 직접 고치지 않는다. */
 window.HS_DATA = {
- "generated": "2026-12-13",
+ "generated": "2026-12-15",
  "deposit": {
   "rate": 3.56,
   "label": "2026년 10월, 잠정"
@@ -752,6 +752,28 @@ window.HS_DATA = {
    "financial": false,
    "payout": "적자 → 65%",
    "trend": null,
+   "basis": "첫 카드: 2026년 3분기 10-Q 기준",
+   "whtNote": null
+  },
+  {
+   "t": "UNH",
+   "name": "유나이티드헬스 그룹",
+   "kind": "stock",
+   "sector": "헬스케어",
+   "post": 10047,
+   "baseDate": "2026-12-14",
+   "basePrice": 339.82,
+   "dps": 9.06,
+   "sd": 0.01083638,
+   "gA": -0.049129,
+   "gALabel": null,
+   "gB": 0.126064,
+   "gBLabel": null,
+   "shares": 896022611,
+   "base": 22826,
+   "financial": false,
+   "payout": "59% → 112%",
+   "trend": "상승",
    "basis": "첫 카드: 2026년 3분기 10-Q 기준",
    "whtNote": null
   },
