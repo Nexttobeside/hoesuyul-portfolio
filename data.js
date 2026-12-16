@@ -1,6 +1,6 @@
 /* 회수율 포트폴리오 계산기 종목 데이터. tool-data-export.py가 만든 파일이라 직접 고치지 않는다. */
 window.HS_DATA = {
- "generated": "2026-12-16",
+ "generated": "2026-12-17",
  "deposit": {
   "rate": 3.56,
   "label": "2026년 10월, 잠정"
@@ -93,6 +93,28 @@ window.HS_DATA = {
    "payout": "92% → 59%",
    "trend": "하락",
    "basis": "첫 카드: 2026 회계연도 3분기 10-Q 기준",
+   "whtNote": null
+  },
+  {
+   "t": "BAC",
+   "name": "뱅크오브아메리카",
+   "kind": "stock",
+   "sector": "금융",
+   "post": 10062,
+   "baseDate": "2026-12-15",
+   "basePrice": 44.21,
+   "dps": 1.16,
+   "sd": 0.05508891,
+   "gA": 0.041403,
+   "gALabel": null,
+   "gB": 0.083813,
+   "gBLabel": null,
+   "shares": 6900209006,
+   "base": 32238,
+   "financial": true,
+   "payout": "104% → 102%",
+   "trend": "유지",
+   "basis": "첫 카드: 2026년 3분기 10-Q 기준",
    "whtNote": null
   },
   {
