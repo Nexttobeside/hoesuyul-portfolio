@@ -514,6 +514,28 @@ window.HS_DATA = {
    "whtNote": null
   },
   {
+   "t": "MU",
+   "name": "마이크론",
+   "kind": "stock",
+   "sector": "정보기술",
+   "post": 10057,
+   "baseDate": "2026-12-15",
+   "basePrice": 743.26,
+   "dps": 0.565,
+   "sd": -0.00797991,
+   "gA": 0.76847,
+   "gALabel": null,
+   "gB": 0.173389,
+   "gBLabel": null,
+   "shares": 1131423212,
+   "base": 58963,
+   "financial": false,
+   "payout": "33% → 1%",
+   "trend": "하락",
+   "basis": "첫 카드: 2026 회계연도 10-K 기준",
+   "whtNote": null
+  },
+  {
    "t": "NFLX",
    "name": "넷플릭스",
    "kind": "stock",
