@@ -1,6 +1,6 @@
 /* 회수율 포트폴리오 계산기 종목 데이터. tool-data-export.py가 만든 파일이라 직접 고치지 않는다. */
 window.HS_DATA = {
- "generated": "2026-12-18",
+ "generated": "2026-12-19",
  "deposit": {
   "rate": 3.56,
   "label": "2026년 10월, 잠정"
@@ -49,6 +49,28 @@ window.HS_DATA = {
    "payout": "107% → 47%",
    "trend": "하락",
    "basis": "첫 카드: 2026 회계연도 4분기 실적발표문 기준(10-K 전, 3분기 표지 주식 수)",
+   "whtNote": null
+  },
+  {
+   "t": "AMD",
+   "name": "AMD",
+   "kind": "stock",
+   "sector": "정보기술",
+   "post": 10078,
+   "baseDate": "2026-12-18",
+   "basePrice": 512.84,
+   "dps": 0,
+   "sd": -0.0073989,
+   "gA": 0.353084,
+   "gALabel": null,
+   "gB": 1.198044,
+   "gBLabel": null,
+   "shares": 1640087251,
+   "base": 7048,
+   "financial": false,
+   "payout": "56% → 30%",
+   "trend": "하락",
+   "basis": "첫 카드: 2026년 3분기 10-Q 기준",
    "whtNote": null
   },
   {
