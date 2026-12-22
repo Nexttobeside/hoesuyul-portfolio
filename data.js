@@ -1,6 +1,6 @@
 /* 회수율 포트폴리오 계산기 종목 데이터. tool-data-export.py가 만든 파일이라 직접 고치지 않는다. */
 window.HS_DATA = {
- "generated": "2026-12-19",
+ "generated": "2026-12-21",
  "deposit": {
   "rate": 3.56,
   "label": "2026년 10월, 잠정"
@@ -313,6 +313,28 @@ window.HS_DATA = {
    "payout": "66% → 42%",
    "trend": "하락",
    "basis": "2026년 3분기 10-Q 기준",
+   "whtNote": null
+  },
+  {
+   "t": "HOOD",
+   "name": "로빈후드",
+   "kind": "stock",
+   "sector": "금융",
+   "post": null,
+   "baseDate": "2026-12-18",
+   "basePrice": 73.14,
+   "dps": 0,
+   "sd": -0.00144843,
+   "gA": null,
+   "gALabel": "흑자전환",
+   "gB": 0.343944,
+   "gBLabel": null,
+   "shares": 900491277,
+   "base": 1984,
+   "financial": true,
+   "payout": "적자 → 35%",
+   "trend": null,
+   "basis": "첫 카드: 2026년 3분기 10-Q 기준",
    "whtNote": null
   },
   {
@@ -709,6 +731,28 @@ window.HS_DATA = {
    "payout": "적자 → 5%",
    "trend": null,
    "basis": "첫 카드: 2026년 3분기 10-Q 기준",
+   "whtNote": null
+  },
+  {
+   "t": "SNDK",
+   "name": "샌디스크",
+   "kind": "stock",
+   "sector": "정보기술",
+   "post": 10085,
+   "baseDate": "2026-12-18",
+   "basePrice": 92.32,
+   "dps": 0,
+   "sd": 0.02909397,
+   "gA": null,
+   "gALabel": "흑자전환",
+   "gB": 0.212953,
+   "gBLabel": null,
+   "shares": 1138314920,
+   "base": 17365,
+   "financial": false,
+   "payout": "0% → 40%",
+   "trend": "상승",
+   "basis": "첫 카드: 2027 회계연도 1분기 10-Q 기준",
    "whtNote": null
   },
   {
