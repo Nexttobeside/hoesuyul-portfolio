@@ -1,6 +1,6 @@
 /* 회수율 포트폴리오 계산기 종목 데이터. tool-data-export.py가 만든 파일이라 직접 고치지 않는다. */
 window.HS_DATA = {
- "generated": "2026-12-21",
+ "generated": "2026-12-22",
  "deposit": {
   "rate": 3.56,
   "label": "2026년 10월, 잠정"
@@ -320,7 +320,7 @@ window.HS_DATA = {
    "name": "로빈후드",
    "kind": "stock",
    "sector": "금융",
-   "post": null,
+   "post": 10090,
    "baseDate": "2026-12-18",
    "basePrice": 73.14,
    "dps": 0,
