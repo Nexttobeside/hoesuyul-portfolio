@@ -1,6 +1,6 @@
 /* 회수율 포트폴리오 계산기 종목 데이터. tool-data-export.py가 만든 파일이라 직접 고치지 않는다. */
 window.HS_DATA = {
- "generated": "2026-12-22",
+ "generated": "2026-12-23",
  "deposit": {
   "rate": 3.56,
   "label": "2026년 10월, 잠정"
@@ -250,6 +250,28 @@ window.HS_DATA = {
    "whtNote": null
   },
   {
+   "t": "FIX",
+   "name": "컴포트시스템즈",
+   "kind": "stock",
+   "sector": "산업재",
+   "post": 10108,
+   "baseDate": "2026-12-21",
+   "basePrice": 1217.41,
+   "dps": 3.4,
+   "sd": 0.00810973,
+   "gA": 0.635418,
+   "gALabel": null,
+   "gB": 0.311577,
+   "gBLabel": null,
+   "shares": 34985904,
+   "base": 2441.393,
+   "financial": false,
+   "payout": "31% → 28%",
+   "trend": "유지",
+   "basis": "첫 카드: 2026년 3분기 10-Q 기준",
+   "whtNote": null
+  },
+  {
    "t": "GEV",
    "name": "GE버노바",
    "kind": "stock",
@@ -400,6 +422,28 @@ window.HS_DATA = {
    "financial": false,
    "payout": "0% → 80%",
    "trend": "상승",
+   "basis": "첫 카드: 2026년 3분기 10-Q 기준",
+   "whtNote": null
+  },
+  {
+   "t": "JNJ",
+   "name": "존슨앤존슨",
+   "kind": "stock",
+   "sector": "헬스케어",
+   "post": 10113,
+   "baseDate": "2026-12-21",
+   "basePrice": 254.43,
+   "dps": 5.32,
+   "sd": 0.00082382,
+   "gA": -0.042606,
+   "gALabel": null,
+   "gB": 0.061125,
+   "gBLabel": null,
+   "shares": 2407310266,
+   "base": 20590,
+   "financial": false,
+   "payout": "69% → 68%",
+   "trend": "유지",
    "basis": "첫 카드: 2026년 3분기 10-Q 기준",
    "whtNote": null
   },
@@ -929,6 +973,28 @@ window.HS_DATA = {
    "payout": "59% → 112%",
    "trend": "상승",
    "basis": "첫 카드: 2026년 3분기 10-Q 기준",
+   "whtNote": null
+  },
+  {
+   "t": "V",
+   "name": "비자",
+   "kind": "stock",
+   "sector": "금융",
+   "post": 10106,
+   "baseDate": "2026-12-21",
+   "basePrice": 432.7,
+   "dps": 2.79,
+   "sd": 0.0325546,
+   "gA": 0.119629,
+   "gALabel": null,
+   "gB": 0.103952,
+   "gBLabel": null,
+   "shares": 1863387796,
+   "base": 22057,
+   "financial": false,
+   "payout": "99% → 109%",
+   "trend": "상승",
+   "basis": "첫 카드: 2026 회계연도 10-K 기준",
    "whtNote": null
   },
   {
