@@ -1040,6 +1040,28 @@ window.HS_DATA = {
    "trend": null,
    "basis": "첫 카드: 2026-11-02 기준",
    "whtNote": null
+  },
+  {
+   "t": "SCHD",
+   "name": "SCHD ETF",
+   "kind": "etf",
+   "sector": "ETF(배당)",
+   "post": 10118,
+   "baseDate": "2026-12-22",
+   "basePrice": 34.34,
+   "dps": 1.0557,
+   "sd": -0.00448993,
+   "gA": null,
+   "gALabel": "ETF는 성장률 없음",
+   "gB": null,
+   "gBLabel": null,
+   "shares": null,
+   "base": null,
+   "financial": false,
+   "payout": null,
+   "trend": null,
+   "basis": "첫 카드: 2026-12-22 기준",
+   "whtNote": null
   }
  ]
 };
