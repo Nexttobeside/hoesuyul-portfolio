@@ -1106,6 +1106,28 @@ window.HS_DATA = {
    "trend": null,
    "basis": "첫 카드: 2026-12-22 기준",
    "whtNote": null
+  },
+  {
+   "t": "QQQ",
+   "name": "QQQ ETF",
+   "kind": "etf",
+   "sector": "ETF(나스닥 100)",
+   "post": 10174,
+   "baseDate": "2026-12-23",
+   "basePrice": 677.26,
+   "dps": 3.09182,
+   "sd": -0.03124153,
+   "gA": null,
+   "gALabel": "ETF는 성장률 없음",
+   "gB": null,
+   "gBLabel": null,
+   "shares": null,
+   "base": null,
+   "financial": false,
+   "payout": null,
+   "trend": null,
+   "basis": "첫 카드: 2026-12-23 기준",
+   "whtNote": null
   }
  ]
 };
