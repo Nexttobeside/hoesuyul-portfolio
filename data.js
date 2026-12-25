@@ -1108,6 +1108,28 @@ window.HS_DATA = {
    "whtNote": null
   },
   {
+   "t": "XOM",
+   "name": "엑슨모빌",
+   "kind": "stock",
+   "sector": "에너지",
+   "post": 10194,
+   "baseDate": "2026-12-24",
+   "basePrice": 160.16,
+   "dps": 4.16,
+   "sd": 0.03270992,
+   "gA": -0.059233,
+   "gALabel": null,
+   "gB": -0.126634,
+   "gBLabel": null,
+   "shares": 4079222444,
+   "base": 42964,
+   "financial": false,
+   "payout": "65% → 130%",
+   "trend": "상승",
+   "basis": "첫 카드: 2026년 3분기 10-Q 기준",
+   "whtNote": null
+  },
+  {
    "t": "VOO",
    "name": "VOO ETF",
    "kind": "etf",
