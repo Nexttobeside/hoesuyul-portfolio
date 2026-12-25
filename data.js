@@ -1,6 +1,6 @@
 /* 회수율 포트폴리오 계산기 종목 데이터. tool-data-export.py가 만든 파일이라 직접 고치지 않는다. */
 window.HS_DATA = {
- "generated": "2026-12-24",
+ "generated": "2026-12-25",
  "deposit": {
   "rate": 3.56,
   "label": "2026년 10월, 잠정"
@@ -94,6 +94,28 @@ window.HS_DATA = {
    "trend": "유지",
    "basis": "첫 카드: 2026년 3분기 10-Q 기준",
    "whtNote": null
+  },
+  {
+   "t": "ASML",
+   "name": "ASML",
+   "kind": "stock",
+   "sector": "정보기술",
+   "post": 10188,
+   "baseDate": "2026-12-24",
+   "basePrice": 1344.54,
+   "dps": 9.294,
+   "sd": 0.01511974,
+   "gA": 0.246512,
+   "gALabel": null,
+   "gB": 0.354703,
+   "gBLabel": null,
+   "shares": 381327792,
+   "base": 22458.858,
+   "financial": false,
+   "payout": "169% → 88%",
+   "trend": "하락",
+   "basis": "첫 카드: 2026년 3분기 실적(6-K) 기준",
+   "whtNote": "네덜란드 법인이라 배당 원천징수는 네덜란드 규정(15%)을 따릅니다. 실제 비율은 증권사에서 확인해 주세요."
   },
   {
    "t": "AVGO",
@@ -642,6 +664,28 @@ window.HS_DATA = {
    "financial": false,
    "payout": "113% → 52%",
    "trend": "하락",
+   "basis": "첫 카드: 2026년 3분기 10-Q 기준",
+   "whtNote": null
+  },
+  {
+   "t": "MRK",
+   "name": "머크",
+   "kind": "stock",
+   "sector": "헬스케어",
+   "post": 10183,
+   "baseDate": "2026-12-24",
+   "basePrice": 138.86,
+   "dps": 3.4,
+   "sd": 0.00675935,
+   "gA": -0.366808,
+   "gALabel": null,
+   "gB": 2.155625,
+   "gBLabel": null,
+   "shares": 2465245688,
+   "base": 14746,
+   "financial": false,
+   "payout": "57% → 73%",
+   "trend": "상승",
    "basis": "첫 카드: 2026년 3분기 10-Q 기준",
    "whtNote": null
   },
