@@ -70,7 +70,25 @@
   function pfYN(P, n) { return rng(E.pfYAfter(P, n, 'lo'), E.pfYAfter(P, n, 'hi')); }
   function pfPay(P) { if (!(P.y > 0)) return '산출 불가'; return yearsTxt(E.pfPayback(P, 'hi'), E.pfPayback(P, 'lo')); }
   function verdict(y) { var gap = (y - dep()) * 100; return Math.abs(gap) <= 0.5 ? '정기예금과 비슷' : (gap > 0 ? '정기예금보다 높음' : '정기예금보다 낮음'); }
-  function basisName(b) { return { lo: '낮은 쪽', mid: '가운데', hi: '높은 쪽' }[b || basis()]; }
+  function basisName(b) { return { lo: '낮은 쪽', mid: '가운데', hi: '높은 쪽', an: '애널리스트 전망' }[b || basis()]; }
+  /* 성장률 기준이 '애널리스트 전망'일 때: 범위는 그대로 두고 전망으로 계산한 값을 아래에 한 줄 더한다 */
+  function anOn() { return basis() === 'an'; }
+  function basisOf(b) { b = b || basis(); return (b === 'an' ? '' : '범위의 ') + basisName(b); }
+  function basisCap() { return '선은 ' + basisOf() + ' 값입니다' + (anOn() ? '. 한 해 전망이 그대로 이어진다고 본 모습입니다.' : '(기록·설정의 ‘성장률 기준’에서 바꿀 수 있습니다).'); }
+  function anUse(m) { return m.grows && m.gAn != null && !m.gUser; }
+  function anv(t) { return '<small class="anv">전망 ' + t + '</small>'; }
+  function yNCell(m, n) { return yNTxt(m, n) + (anOn() && anUse(m) ? anv(pct(E.yAfter(m.y, m.gAn, n))) : ''); }
+  function paybackCell(m) { var v = E.payback(m.y, m.gAn); return paybackTxt(m) + (anOn() && anUse(m) ? anv(yearsTxt(v, v)) : ''); }
+  function pfAnUse(P) { return anOn() && P.items.some(function (it) { return anUse(it.m); }); }
+  function pfYNCell(P, n) { return pfYN(P, n) + (pfAnUse(P) ? anv(pct(E.pfYAfter(P, n, 'an'))) : ''); }
+  function pfPayCell(P) { var v = pfAnUse(P) && P.y > 0 ? E.pfPayback(P, 'an') : null; return pfPay(P) + (pfAnUse(P) && P.y > 0 ? anv(yearsTxt(v, v)) : ''); }
+  function anNote(ms) {
+    if (!anOn()) return '';
+    var nm = function (f) { return esc(ms.filter(f).map(function (m) { return m.s.name; }).join(', ')); };
+    var no = nm(function (m) { return m.hasG && m.gAn == null && !m.gUser; }), my = nm(function (m) { return m.gUser; });
+    return no || my ? note((no ? '애널리스트 전망이 없는 종목(' + no + ')은 성장률 범위의 낮은 쪽 값으로 계산했습니다. ' : '') + (my ? '내 가정 성장률을 넣은 종목(' + my + ')은 전망 대신 그 값을 썼습니다.' : '')) : '';
+  }
+  function pfNotes(P) { return fixedNote(P) + anNote(P.items.map(function (it) { return it.m; })) + highNote(P); }
   function dateTxt(ts) { var d = new Date(ts), z = function (n) { return ('0' + n).slice(-2); }; return (d.getMonth() + 1) + '.' + z(d.getDate()) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()); }
   function today() { var d = new Date(), z = function (n) { return ('0' + n).slice(-2); }; return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); }
 
@@ -123,7 +141,7 @@
       '<div class="cb"><span>회수율</span><div class="cb-t"><i class="b1" style="width:' + (Math.max(P.y, 0) / mx * 100).toFixed(1) + '%"></i></div><b>' + pct(P.y) + '</b></div>' +
       '<div class="cb"><span>정기예금</span><div class="cb-t"><i class="b2" style="width:' + (d / mx * 100).toFixed(1) + '%"></i></div><b>' + pct(d) + '</b></div>' +
       '<p class="cb-foot">' + (P.sd >= 0 ? '배당 ' + pct(P.dy) + ' + 자사주 ' + pct(P.sd) : '배당 ' + pct(P.dy) + ' − 주식 수 증가 ' + pct(-P.sd)) + ' ' + chip(verdict(P.y), 'blue') + '<br>비교 금리는 한국은행 은행 정기예금 평균(' + esc(depLabel()) + ')입니다.</p></div>' +
-      '<div class="kpis">' + kpi('평가액', money(P.V)) + kpi('한 해 배당금(세전)', money(P.div)) + kpi('10년 후 회수율', pfYN(P, 10), '추정') + kpi('원금 회수 기간', pfPay(P), '추정') + '</div></div></section>';
+      '<div class="kpis">' + kpi('평가액', money(P.V)) + kpi('한 해 배당금(세전)', money(P.div)) + kpi('10년 후 회수율', pfYNCell(P, 10), '추정') + kpi('원금 회수 기간', pfPayCell(P), '추정') + '</div></div></section>';
 
     var heat = UI.heat, items = P.items.map(function (it) {
       var m = it.m, t = m.s.t, col, sub;
@@ -132,20 +150,20 @@
       else { col = m.y <= 0 ? '#e9edf2' : CH.seq(m.y / 0.05, CH.C.blue); sub = pct(m.y); }
       return { label: t, sub: sub, value: it.w, color: col, title: m.s.name + ' · 비중 ' + pct(it.w) + ' · ' + sub + (heat === 'g' && m.gAn != null ? ' · 애널리스트 전망 ' + pct(m.gAn) : '') };
     });
-    var legend = heat === 'd' ? '칸 크기는 비중, 색은 전 거래일 종가 대비 등락입니다(오르면 빨강, 내리면 파랑).' : heat === 'g' ? '칸 크기는 비중, 색이 짙을수록 성장률(' + basisName() + ')이 높습니다. ‘전망’이 붙은 값은 애널리스트 전망이고, 나머지 종목의 전망은 칸에 마우스를 올리면 나옵니다.' : '칸 크기는 비중, 색이 짙을수록 회수율이 높습니다. 회색은 회수율 0 이하입니다.';
+    var legend = heat === 'd' ? '칸 크기는 비중, 색은 전 거래일 종가 대비 등락입니다(오르면 빨강, 내리면 파랑).' : heat === 'g' ? '칸 크기는 비중, 색이 짙을수록 성장률(' + basisName() + ')이 높습니다. ‘전망’이 붙은 값은 애널리스트 전망입니다.' + (anOn() ? '' : ' 나머지 종목의 전망은 칸에 마우스를 올리면 나옵니다.') : '칸 크기는 비중, 색이 짙을수록 회수율이 높습니다. 회색은 회수율 0 이하입니다.';
     var sorted = P.items.slice().sort(function (a, b) { return b.w - a.w; });
     var wb = CH.bars(sorted.map(function (it) { return { label: it.m.s.name, sub: it.m.s.t, value: it.w, text: pct(it.w), color: CH.C.navy }; }));
 
     var rows = sorted.map(function (it) {
       var m = it.m, t = m.s.t;
       return '<tr><td>' + tname(t, m.s.sector) + '</td><td class="num"><input class="qty" type="number" min="0" step="any" value="' + it.qty + '" data-chg="qty" data-t="' + esc(t) + '" aria-label="' + esc(m.s.name) + ' 수량"></td><td class="num">' + priceCell(t) +
-        '</td><td class="num">' + money(it.value) + '</td><td class="num">' + pct(it.w) + '</td><td class="num"><b class="yv">' + pct(m.y) + '</b><small>' + parts(m) + '</small></td><td class="num">' + gCell(m) + '</td><td class="num">' + yNTxt(m, 10) +
+        '</td><td class="num">' + money(it.value) + '</td><td class="num">' + pct(it.w) + '</td><td class="num"><b class="yv">' + pct(m.y) + '</b><small>' + parts(m) + '</small></td><td class="num">' + gCell(m) + '</td><td class="num">' + yNCell(m, 10) +
         '</td><td><button type="button" class="x" data-act="delHolding" data-t="' + esc(t) + '" aria-label="' + esc(m.s.name) + ' 빼기">빼기</button></td></tr>';
     }).join('');
     var held = {}; p.holdings.forEach(function (h) { held[h.t] = 1; });
     var table = '<div class="tw"><table class="tbl"><thead><tr><th>종목</th><th class="num">수량</th><th class="num">주가</th><th class="num">평가액</th><th class="num">비중</th><th class="num">회수율</th><th class="num">성장률</th><th class="num">10년 후 회수율</th><th></th></tr></thead><tbody>' + rows +
       '</tbody></table></div><div class="addrow">' + picker('addHolding', '종목 더하기', held) + '<span class="hint">수량을 고치면 바로 저장됩니다.</span></div><p class="cap">' + AN_CAP + '</p>';
-    return hero + fixedNote(P) + highNote(P) + '<div class="two">' + panel('비중', wb, { sub: '가장 큰 종목 ' + pct(con.top1) + ', 상위 3종목 ' + pct(con.top3) }) +
+    return hero + pfNotes(P) + '<div class="two">' + panel('비중', wb, { sub: '가장 큰 종목 ' + pct(con.top1) + ', 상위 3종목 ' + pct(con.top3) }) +
       panel('히트맵', CH.treemap(items, 560, 300) + '<p class="cap">' + legend + '</p>', { tools: seg('heat', [['y', '회수율'], ['g', '성장률'], ['d', '오늘 등락']], heat) }) + '</div>' +
       panel('보유 종목', table);
   };
@@ -165,7 +183,7 @@
     var rows = list.map(function (t) {
       var m = M(t);
       return '<tr' + (UI.detail === t ? ' class="sel"' : '') + '><td>' + tname(t, m.s.sector) + (held[t] ? chip('보유', 'blue') : '') + (watch[t] ? chip('관심') : '') + '</td><td class="num">' + priceCell(t) + '</td><td class="num"><b class="yv">' + pct(m.y) + '</b></td><td class="num">' + gCell(m) +
-        '</td><td class="num">' + (m.stamina != null ? m.stamina.toFixed(1) + '배' : '—') + '</td><td class="num">' + yNTxt(m, 3) + '</td><td class="num">' + yNTxt(m, 5) + '</td><td class="num">' + yNTxt(m, 7) + '</td><td class="num">' + paybackTxt(m) +
+        '</td><td class="num">' + (m.stamina != null ? m.stamina.toFixed(1) + '배' : '—') + '</td><td class="num">' + yNCell(m, 3) + '</td><td class="num">' + yNCell(m, 5) + '</td><td class="num">' + yNCell(m, 7) + '</td><td class="num">' + paybackCell(m) +
         '</td><td class="acts"><button type="button" class="x" data-act="watch" data-t="' + esc(t) + '">' + (watch[t] ? '관심 빼기' : '관심') + '</button></td></tr>';
     }).join('');
     var tbl = '<div class="tw"><table class="tbl"><thead><tr><th>종목</th><th class="num">주가</th><th class="num">회수율</th><th class="num">성장률</th><th class="num">회수 체력</th><th class="num">3년 후</th><th class="num">5년 후</th><th class="num">7년 후</th><th class="num">원금 회수 기간</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>';
@@ -182,7 +200,7 @@
       '<div class="card-b"><div class="axes"><div class="ax y"><span>회수율</span><b>' + pct(m.y) + '</b><small>' + parts(m) + '</small>' + chip(verdict(m.y), 'blue') + '</div><div class="ax g"><span>성장률</span><b>' + gText(m) + '</b>' + gDetail(m) + '</div></div>' +
       '<div class="cmpbars"><div class="cb"><span>회수율</span><div class="cb-t"><i class="b1" style="width:' + (Math.max(m.y, 0) / mx * 100).toFixed(1) + '%"></i></div><b>' + pct(m.y) + '</b></div><div class="cb"><span>정기예금</span><div class="cb-t"><i class="b2" style="width:' + (d / mx * 100).toFixed(1) + '%"></i></div><b>' + pct(d) + '</b></div></div>' +
       '<div class="crs">' + row('회수 체력', m.stamina != null ? m.stamina.toFixed(1) + '배' : '산출 불가', m.stamina != null ? '' : m.staminaWhy) + (s.payout ? row('주주환원율 5년 추이', esc(s.payout), s.trend || '') : '') +
-      row('3년 후 회수율', yNTxt(m, 3), '추정') + row('5년 후 회수율', yNTxt(m, 5), '추정') + row('7년 후 회수율', yNTxt(m, 7), '추정') + row('10년 후 회수율', yNTxt(m, 10), '추정') + row('원금 회수 기간', paybackTxt(m), m.grows ? '추정' : (m.y <= 0 ? '지금 회수율이 0 이하' : '성장률을 정할 수 없음')) + '</div>' +
+      row('3년 후 회수율', yNCell(m, 3), '추정') + row('5년 후 회수율', yNCell(m, 5), '추정') + row('7년 후 회수율', yNCell(m, 7), '추정') + row('10년 후 회수율', yNCell(m, 10), '추정') + row('원금 회수 기간', paybackCell(m), m.grows ? '추정' : (m.y <= 0 ? '지금 회수율이 0 이하' : '성장률을 정할 수 없음')) + '</div>' +
       (m.grows && m.highG ? note('성장률(연 ' + pct(m.gHi, 0) + ')이 계속 이어진다고 본 숫자입니다. 10년이면 이익이 약 ' + Math.round(Math.pow(1 + m.gHi, 10)).toLocaleString('en-US') + '배가 됩니다. “지금 속도가 이어진다면”의 숫자로 읽어 주세요.') : '') +
       (s.whtNote ? note(esc(s.whtNote)) : '') +
       '<div class="card-f"><label>주가 직접 입력($)<input type="number" min="0" step="any" placeholder="자동" value="' + (S.manual[t] || '') + '" data-chg="manual" data-t="' + esc(t) + '"></label>' +
@@ -216,8 +234,8 @@
     var tbl = '<div class="tw"><table class="tbl cmp"><thead><tr><th></th>' + ms.map(function (m, i) { return '<th class="num"><i class="dot" style="background:' + CH.SERIES[i] + '"></i>' + esc(m.s.name) + '</th>'; }).join('') + '</tr></thead><tbody>' +
       line('주가', function (m) { return priceCell(m.s.t); }) + line('회수율', function (m) { return '<b class="yv">' + pct(m.y) + '</b>'; }) + line('배당수익률', function (m) { return pct(m.dy); }) + line('주식수 감소율', function (m) { return pct(m.sd); }) +
       line('성장률', function (m) { return '<b class="gv">' + gText(m) + '</b>' + gDetail(m); }) + line('회수 체력', function (m) { return m.stamina != null ? m.stamina.toFixed(1) + '배' : '산출 불가'; }) + line('주주환원율 5년 추이', function (m) { return esc(m.s.payout || '—'); }) +
-      line('3년 후 회수율', function (m) { return yNTxt(m, 3); }) + line('5년 후 회수율', function (m) { return yNTxt(m, 5); }) + line('7년 후 회수율', function (m) { return yNTxt(m, 7); }) + line('10년 후 회수율', function (m) { return yNTxt(m, 10); }) +
-      line('원금 회수 기간', paybackTxt) + line('업종', function (m) { return esc(m.s.sector || '—'); }) + line('숫자 기준일', function (m) { return esc(m.s.kind === 'custom' ? '직접 입력' : m.s.baseDate); }) + '</tbody></table></div>';
+      line('3년 후 회수율', function (m) { return yNCell(m, 3); }) + line('5년 후 회수율', function (m) { return yNCell(m, 5); }) + line('7년 후 회수율', function (m) { return yNCell(m, 7); }) + line('10년 후 회수율', function (m) { return yNCell(m, 10); }) +
+      line('원금 회수 기간', paybackCell) + line('업종', function (m) { return esc(m.s.sector || '—'); }) + line('숫자 기준일', function (m) { return esc(m.s.kind === 'custom' ? '직접 입력' : m.s.baseDate); }) + '</tbody></table></div>';
     var cap = Math.max(0.12, dep() * 4), clipped = false, series = ms.map(function (m, i) {
       var g = E.gOf(m, b), pts = []; for (var n = 0; n <= 10; n++) { var v = E.yAfter(m.y, g, n); if (v > cap) clipped = true; pts.push([n, v]); }
       return { name: m.s.name, color: CH.SERIES[i], pts: pts, endLabel: m.s.t };
@@ -225,7 +243,7 @@
     var cross = [];
     ms.forEach(function (a, i) { ms.forEach(function (c, j) { if (i === j || !a.grows || !c.grows) return; var ga = E.gOf(a, b), gc = E.gOf(c, b); if (a.y < c.y && ga > gc) { var n = Math.log(c.y / a.y) / Math.log((1 + ga) / (1 + gc)); if (n > 0 && n < 60) cross.push(esc(a.s.name) + '의 회수율이 ' + esc(c.s.name) + '을(를) 넘는 때는 약 ' + n.toFixed(0) + '년 뒤입니다.'); } }); });
     var chart = CH.line({ w: 760, h: 320, series: series, yMax: cap, hlines: [{ y: dep(), label: '정기예금 ' + pct(dep()) }], yFmt: function (v) { return pct(v, 0); }, xFmt: function (v) { return v === 0 ? '지금' : v + '년'; }, label: '종목별 회수율이 커지는 모습' });
-    return head + panel('나란히 보기', tbl) + panel('회수율이 커지는 모습', chart + '<p class="cap">성장률은 범위의 ' + basisName() + ' 값으로 그렸습니다. 회수율이 0 이하이거나 성장률이 없는 종목은 평평한 선입니다.' + (clipped ? ' ' + pct(cap, 0) + '를 넘는 구간은 위쪽에서 잘렸습니다.' : '') + '</p>' + (cross.length ? '<ul class="plain">' + cross.map(function (c) { return '<li>' + c + '</li>'; }).join('') + '</ul>' : ''));
+    return head + panel('나란히 보기', tbl) + panel('회수율이 커지는 모습', chart + '<p class="cap">' + basisCap() + ' 회수율이 0 이하이거나 성장률이 없는 종목은 평평한 선입니다.' + (clipped ? ' ' + pct(cap, 0) + '를 넘는 구간은 위쪽에서 잘렸습니다.' : '') + '</p>' + (cross.length ? '<ul class="plain">' + cross.map(function (c) { return '<li>' + c + '</li>'; }).join('') + '</ul>' : '')) + anNote(ms);
   };
 
   /* ═════ 4. 돈으로 보기 ═════ */
@@ -248,9 +266,9 @@
     var chart = CH.line({ w: 760, h: 320, L: S.settings.cur === 'KRW' ? 96 : 78, series: series, hlines: cumHi >= P.V * 0.6 ? [{ y: P.V, label: '원금 ' + money(P.V), color: CH.C.navy }] : [], yFmt: function (v) { return money(v); }, xFmt: function (v) { return v === 0 ? '지금' : v + '년'; }, label: '쌓이는 회수액' });
     return '<div class="kpirow">' + kpi('평가액', money(P.V)) + kpi('한 해 배당금', money(P.div), '원천징수 ' + (tax * 100).toFixed(0) + '% 뒤 ' + money(divNet) + ', 한 달 평균 ' + money(divNet / 12)) +
       kpi('자사주로 돌아오는 몫', money(buyback), '통장에 들어오는 현금이 아니라 내 지분이 커지는 몫') + kpi('같은 돈을 정기예금에 넣으면', money(P.V * d), '한 해 이자(세전), 금리 ' + pct(d)) + '</div>' +
-      panel(N + '년 동안 쌓이는 회수액', '<div class="kpirow slim">' + kpi('포트폴리오', minus(money(Math.min(cumLo, cumHi))) + (Math.abs(cumHi - cumLo) > 1 ? '~' + money(Math.max(cumLo, cumHi)) : ''), '배당과 자사주 몫의 합, 추정') + kpi('정기예금 이자', money(depCum), '금리가 그대로일 때, 이자를 다시 넣지 않은 단순 합') + kpi('원금 회수 기간', pfPay(P), '추정') + '</div>' + chart +
-        '<p class="cap">파란 띠는 성장률 범위(낮은 쪽~높은 쪽), 선은 ' + basisName() + ' 값입니다. 받은 돈을 다시 투자하지 않았다고 본 단순 합이고, 달러로 받는 돈과 원화 예금 이자를 나란히 놓은 비교라 환율 변동은 넣지 않았습니다.</p>',
-        { tools: seg('moneyN', [[3, '3년'], [5, '5년'], [7, '7년'], [10, '10년'], [20, '20년']], N) }) + fixedNote(P) + highNote(P) +
+      panel(N + '년 동안 쌓이는 회수액', '<div class="kpirow slim">' + kpi('포트폴리오', minus(money(Math.min(cumLo, cumHi))) + (Math.abs(cumHi - cumLo) > 1 ? '~' + money(Math.max(cumLo, cumHi)) : '') + (pfAnUse(P) ? anv(money(P.V * E.pfCum(P, N, 'an'))) : ''), '배당과 자사주 몫의 합, 추정') + kpi('정기예금 이자', money(depCum), '금리가 그대로일 때, 이자를 다시 넣지 않은 단순 합') + kpi('원금 회수 기간', pfPayCell(P), '추정') + '</div>' + chart +
+        '<p class="cap">파란 띠는 성장률 범위(낮은 쪽~높은 쪽), ' + basisCap() + ' 받은 돈을 다시 투자하지 않았다고 본 단순 합이고, 달러로 받는 돈과 원화 예금 이자를 나란히 놓은 비교라 환율 변동은 넣지 않았습니다.</p>',
+        { tools: seg('moneyN', [[3, '3년'], [5, '5년'], [7, '7년'], [10, '10년'], [20, '20년']], N) }) + pfNotes(P) +
       panel('종목별 금액', '<div class="tw"><table class="tbl"><thead><tr><th>종목</th><th class="num">수량</th><th class="num">평균 매수가($)</th><th class="num">평가액</th><th class="num">평가손익</th><th class="num">한 해 배당금</th><th class="num">회수율</th><th class="num">내 매수가 기준 회수율</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
         '<p class="cap">평균 매수가를 넣으면 평가손익과 “내 매수가 기준 회수율”(지금 돌려받는 몫 ÷ 내가 산 값)이 나옵니다.' + (allCost && costSum > 0 ? ' 포트폴리오 전체로는 <b>' + pct(retSum / costSum) + '</b>입니다.' : '') + ' 배당금은 세전이며, 미국 주식 배당에는 보통 현지에서 15%가 원천징수됩니다.</p>');
   };
@@ -260,24 +278,25 @@
   HS.V.future = function () {
     var p = pf(), R = rowsOf(p.holdings), P = E.portfolio(R); if (!R.length) return needHoldings();
     var N = UI.horizon, d = dep(), b = basis(), maxN = Math.max(10, N);
-    var band = [], mid = [], yEndLo = E.pfYAfter(P, maxN, 'lo'), cap = Math.max(yEndLo * 2.5, d * 3, P.y * 3, 0.08), clipped = false;
+    var band = [], mid = [], yEndLo = E.pfYAfter(P, maxN, 'lo'), cap = Math.max(yEndLo * 2.5, d * 3, P.y * 3, 0.08, b === 'an' ? E.pfYAfter(P, maxN, 'an') * 1.15 : 0), clipped = false;
     for (var n = 0; n <= maxN; n++) { var lo = E.pfYAfter(P, n, 'lo'), hi = E.pfYAfter(P, n, 'hi'); if (hi > cap) clipped = true; band.push([n, Math.min(lo, hi), Math.min(Math.max(lo, hi), cap)]); mid.push([n, E.pfYAfter(P, n, b)]); }
     var passes = function (bs) { if (E.pfYAfter(P, 0, bs) >= d) return 0; if (E.pfYAfter(P, 60, bs) < d) return null; var a = 0, c = 60; for (var i = 0; i < 50; i++) { var m = (a + c) / 2; if (E.pfYAfter(P, m, bs) >= d) c = m; else a = m; } return c; };
     var pa = passes('hi'), pb = passes('lo'), passTxt = pa === 0 && pb === 0 ? '지금도 넘습니다' : pa == null ? '60년 안에는 넘지 않습니다' : pb == null ? '빠르면 약 ' + pa.toFixed(0) + '년 뒤' : yearsTxt(pa, pb) + ' 뒤';
+    if (pfAnUse(P)) { var pn = passes('an'); passTxt += anv(pn === 0 ? '지금도 넘음' : pn == null ? '60년 안에는 못 넘음' : yearsTxt(pn, pn) + ' 뒤'); }
     var chart = CH.line({ w: 760, h: 320, series: [{ name: '포트폴리오 회수율', color: CH.C.blue, pts: mid, band: band, endLabel: '포트폴리오 회수율' }], yMax: cap, hlines: [{ y: d, label: '정기예금 ' + pct(d) }], marks: [{ x: N, label: N + '년 후' }], yFmt: function (v) { return pct(v, 1); }, xFmt: function (v) { return v === 0 ? '지금' : v + '년'; }, label: '포트폴리오 회수율이 커지는 모습' });
     var ns = [3, 5, 7, 10]; if (ns.indexOf(N) < 0) ns = ns.concat([N]).sort(function (x, y) { return x - y; });
     var th = ns.map(function (n) { return '<th class="num' + (n === N ? ' hot' : '') + '">' + n + '년 후</th>'; }).join('');
-    var rows = '<tr class="total"><td><b>포트폴리오 전체</b></td><td class="num">100%</td><td class="num"><b class="yv">' + pct(P.y) + '</b></td><td class="num"><b class="gv">' + (P.gLo != null ? rng(P.gLo, P.gHi) : '—') + '</b>' + pfAn(P) + '</td>' + ns.map(function (n) { return '<td class="num' + (n === N ? ' hot' : '') + '"><b>' + pfYN(P, n) + '</b></td>'; }).join('') + '<td class="num">' + pfPay(P) + '</td></tr>' +
-      P.items.slice().sort(function (a, c) { return c.w - a.w; }).map(function (it) { var m = it.m; return '<tr><td>' + tname(m.s.t) + '</td><td class="num">' + pct(it.w) + '</td><td class="num">' + pct(m.y) + '</td><td class="num">' + gCell(m) + '</td>' + ns.map(function (n) { return '<td class="num' + (n === N ? ' hot' : '') + '">' + yNTxt(m, n) + '</td>'; }).join('') + '<td class="num">' + paybackTxt(m) + '</td></tr>'; }).join('');
+    var rows = '<tr class="total"><td><b>포트폴리오 전체</b></td><td class="num">100%</td><td class="num"><b class="yv">' + pct(P.y) + '</b></td><td class="num"><b class="gv">' + (P.gLo != null ? rng(P.gLo, P.gHi) : '—') + '</b>' + pfAn(P) + '</td>' + ns.map(function (n) { return '<td class="num' + (n === N ? ' hot' : '') + '"><b>' + pfYNCell(P, n) + '</b></td>'; }).join('') + '<td class="num">' + pfPayCell(P) + '</td></tr>' +
+      P.items.slice().sort(function (a, c) { return c.w - a.w; }).map(function (it) { var m = it.m; return '<tr><td>' + tname(m.s.t) + '</td><td class="num">' + pct(it.w) + '</td><td class="num">' + pct(m.y) + '</td><td class="num">' + gCell(m) + '</td>' + ns.map(function (n) { return '<td class="num' + (n === N ? ' hot' : '') + '">' + yNCell(m, n) + '</td>'; }).join('') + '<td class="num">' + paybackCell(m) + '</td></tr>'; }).join('');
     var gMult = P.gLo != null ? '이익은 약 ' + Math.pow(1 + P.gLo, N).toFixed(1) + (P.gHi - P.gLo > 0.0005 ? '~' + Math.pow(1 + P.gHi, N).toFixed(1) : '') + '배' : '';
-    return '<div class="kpirow">' + kpi('지금 회수율', '<span class="yv">' + pct(P.y) + '</span>', P.sd >= 0 ? '배당 ' + pct(P.dy) + ' + 자사주 ' + pct(P.sd) : '배당 ' + pct(P.dy) + ' − 주식 수 증가 ' + pct(-P.sd)) + kpi(N + '년 후 회수율', '<span class="yv">' + pfYN(P, N) + '</span>', '지금 넣은 원금 대비, 추정', 'hot') +
+    return '<div class="kpirow">' + kpi('지금 회수율', '<span class="yv">' + pct(P.y) + '</span>', P.sd >= 0 ? '배당 ' + pct(P.dy) + ' + 자사주 ' + pct(P.sd) : '배당 ' + pct(P.dy) + ' − 주식 수 증가 ' + pct(-P.sd)) + kpi(N + '년 후 회수율', '<span class="yv">' + pfYNCell(P, N) + '</span>', '지금 넣은 원금 대비, 추정', 'hot') +
       kpi('성장률', '<span class="gv">' + (P.gLo != null ? rng(P.gLo, P.gHi) : '—') + '</span>' + pfAn(P), (P.gCover < 0.9995 ? '성장률이 있는 비중 ' + pct(P.gCover, 0) + ' 기준. ' : '') + gMult) + kpi('정기예금 금리를 넘는 때', passTxt, '정기예금 ' + pct(d) + ' 기준') + '</div>' +
-      panel('몇 년 뒤를 볼까요', chart + '<p class="cap">파란 띠는 성장률 범위(낮은 쪽~높은 쪽), 선은 ' + basisName() + ' 값입니다. 회사가 번 돈 가운데 돌려주는 비율이 그대로라고 보고, 종목마다 따로 키운 뒤 비중대로 더했습니다.' + (clipped ? ' 띠의 위쪽은 ' + pct(cap, 0) + '에서 잘랐습니다.' : '') + '</p>',
-        { tools: seg('horizon', [[3, '3년'], [5, '5년'], [7, '7년'], [10, '10년'], [15, '15년'], [20, '20년']], N) }) + fixedNote(P) + highNote(P) +
+      panel('몇 년 뒤를 볼까요', chart + '<p class="cap">파란 띠는 성장률 범위(낮은 쪽~높은 쪽), ' + basisCap() + ' 회사가 번 돈 가운데 돌려주는 비율이 그대로라고 보고, 종목마다 따로 키운 뒤 비중대로 더했습니다.' + (clipped ? ' 띠의 위쪽은 ' + pct(cap, 0) + '에서 잘랐습니다.' : '') + '</p>',
+        { tools: seg('horizon', [[3, '3년'], [5, '5년'], [7, '7년'], [10, '10년'], [15, '15년'], [20, '20년']], N) }) + pfNotes(P) +
       panel('종목별로 보기', '<div class="tw"><table class="tbl"><thead><tr><th>종목</th><th class="num">비중</th><th class="num">지금 회수율</th><th class="num">성장률</th>' + th + '<th class="num">원금 회수 기간</th></tr></thead><tbody>' + rows + '</tbody></table></div><p class="cap">앞으로의 숫자는 모두 추정입니다. 확인된 숫자는 지금 회수율뿐입니다. ' + AN_CAP + '</p>');
   };
 
   /* 다른 파일(app2.js)이 쓰는 것 */
   HS.x = { db: db, pf: pf, M: M, rowsOf: rowsOf, basis: basis, dep: dep, depLabel: depLabel, universe: universe, allTickers: allTickers, save: save, pct: pct, rng: rng, pp: pp, usd: usd, money: money, qtyTxt: qtyTxt, yearsTxt: yearsTxt, gText: gText, pfAn: pfAn, anCover: anCover, parts: parts, yNTxt: yNTxt,
-    paybackTxt: paybackTxt, pfYN: pfYN, pfPay: pfPay, verdict: verdict, basisName: basisName, dateTxt: dateTxt, today: today, chip: chip, kpi: kpi, panel: panel, note: note, seg: seg, tname: tname, picker: picker, priceOf: priceOf, priceSrc: priceSrc, priceCell: priceCell, fixedNote: fixedNote, highNote: highNote, needHoldings: needHoldings, minus: minus, BLOG: BLOG, SECTORS: SECTORS };
+    paybackTxt: paybackTxt, pfYN: pfYN, pfPay: pfPay, pfYNCell: pfYNCell, pfPayCell: pfPayCell, anNote: anNote, basisOf: basisOf, verdict: verdict, basisName: basisName, dateTxt: dateTxt, today: today, chip: chip, kpi: kpi, panel: panel, note: note, seg: seg, tname: tname, picker: picker, priceOf: priceOf, priceSrc: priceSrc, priceCell: priceCell, fixedNote: fixedNote, highNote: highNote, needHoldings: needHoldings, minus: minus, BLOG: BLOG, SECTORS: SECTORS };
 })();
