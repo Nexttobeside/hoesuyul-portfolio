@@ -30,7 +30,7 @@
     var cmp = '<div class="tw"><table class="tbl cmp"><thead><tr><th></th><th class="num">지금</th><th class="num">바꾼 뒤</th><th class="num">차이</th></tr></thead><tbody>' +
       line('평가액', money(P0.V), money(P1.V), Math.abs(net) < 0.005 ? '' : (net > 0 ? '더 넣는 돈 ' : '빼는 돈 ') + money(Math.abs(net))) +
       line('회수율', pct(P0.y), '<span class="yv">' + pct(P1.y) + '</span>', P1.V > 0 ? x.pp(P1.y - P0.y) : '') + line('배당 몫', pct(P0.dy), pct(P1.dy), P1.V > 0 ? x.pp(P1.dy - P0.dy) : '') + line('자사주 몫', pct(P0.sd), pct(P1.sd), P1.V > 0 ? x.pp(P1.sd - P0.sd) : '') +
-      line('성장률', g0, '<span class="gv">' + g1 + '</span>', P0.gLo != null && P1.gLo != null ? x.pp((P1.gLo + P1.gHi) / 2 - (P0.gLo + P0.gHi) / 2) : '') +
+      line('성장률', g0 + x.pfAn(P0), '<span class="gv">' + g1 + '</span>' + x.pfAn(P1), P0.gLo != null && P1.gLo != null ? x.pp((P1.gLo + P1.gHi) / 2 - (P0.gLo + P0.gHi) / 2) : '') +
       [3, 5, 7, 10].map(function (n) { return line(n + '년 후 회수율', x.pfYN(P0, n), P1.V > 0 ? x.pfYN(P1, n) : '—'); }).join('') +
       line('원금 회수 기간', x.pfPay(P0), P1.V > 0 ? x.pfPay(P1) : '—') + line('한 해 배당금(세전)', money(P0.div), money(P1.div), money(P1.div - P0.div).replace(/^(?!−)/, P1.div - P0.div > 0.005 ? '+' : '')) +
       line('가장 큰 종목 비중', pct(c0.top1), pct(c1.top1)) + line('상위 3종목 비중', pct(c0.top3), pct(c1.top3)) + '</tbody></table></div>';
@@ -97,7 +97,7 @@
         return '<tr><td>' + tname(q.it.t) + (q.it.lock ? chip('그대로 두기') : '') + '</td><td class="num">' + pct(q.it.w0) + '</td><td class="num"><b>' + pct(q.w) + '</b></td><td class="num">' + (Math.abs(q.w - q.it.w0) < 5e-5 ? '—' : x.pp(q.w - q.it.w0)) + '</td><td class="num">' + act + '</td><td class="num">' + pct(q.it.a) + '</td><td class="num">' + (q.it.g != null ? pct(q.it.g) : '—') + '</td></tr>';
       }).join('');
       var nowY = 0; r.u.forEach(function (it, i) { nowY += r.w[i] * it.m.y; });
-      if (r.got.g != null) pts.push({ x: r.got.g, y: r.got.y, label: '추천', color: CH.C.blue, shape: 'ring', bold: true });
+      if (r.got.g != null) pts.push({ x: r.got.g, y: r.got.y, label: '찾은 비중', color: CH.C.blue, shape: 'ring', bold: true });
       var head = same ? '지금 비중으로 이미 목표를 채우고 있습니다.' : r.mode === 'buy' ? '팔지 않고 <b>' + money(moved) + '</b>(지금 평가액의 ' + pct(r.add) + ')를 더 사면 닿습니다.' : '평가액의 <b>' + pct(r.turnover) + '</b>(' + money(moved) + ')를 옮기면 닿습니다.';
       out = '<p class="verdict ok">' + head + '</p><div class="kpirow slim">' + kpi(atName + ' 회수율', '<span class="yv">' + pct(r.got.y) + '</span>', '지금 ' + pct(r.now.y) + '에서') + (r.at > 0 ? kpi('바꾼 뒤 지금 회수율', pct(nowY)) : '') + kpi('성장률', '<span class="gv">' + (r.got.g != null ? pct(r.got.g) : '—') + '</span>', r.now.g != null ? '지금 ' + pct(r.now.g) + '에서' : '') + kpi('바꾼 뒤 평가액', money(total)) + '</div>' +
         '<div class="tw"><table class="tbl"><thead><tr><th>종목</th><th class="num">지금 비중</th><th class="num">찾은 비중</th><th class="num">변화</th><th class="num">할 일</th><th class="num">' + atName + ' 회수율</th><th class="num">성장률</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
@@ -150,7 +150,7 @@
     var after = '';
     if (r.plan) {
       var P1 = E.portfolio(T.list.map(function (t, i) { return { m: x.M(t), qty: ((T.held[t] || 0) * P.V) / x.priceOf(t) + r.plan.rows[i].shares }; }).filter(function (q) { return q.qty > 0; }));
-      after = '<div class="kpirow slim">' + kpi('쓰는 돈', money(r.plan.spent), '남는 돈 ' + money(Math.max(0, r.plan.left))) + kpi('회수율', '<span class="yv">' + pct(P1.y) + '</span>', '지금 ' + pct(P.y) + '에서 ' + x.pp(P1.y - P.y)) + kpi('성장률', '<span class="gv">' + (P1.gLo != null ? rng(P1.gLo, P1.gHi) : '—') + '</span>', P.gLo != null ? '지금 ' + rng(P.gLo, P.gHi) : '') + kpi('산 뒤 평가액', money(P1.V)) + '</div>';
+      after = '<div class="kpirow slim">' + kpi('쓰는 돈', money(r.plan.spent), '남는 돈 ' + money(Math.max(0, r.plan.left))) + kpi('회수율', '<span class="yv">' + pct(P1.y) + '</span>', '지금 ' + pct(P.y) + '에서 ' + x.pp(P1.y - P.y)) + kpi('성장률', '<span class="gv">' + (P1.gLo != null ? rng(P1.gLo, P1.gHi) : '—') + '</span>' + x.pfAn(P1), P.gLo != null ? '지금 ' + rng(P.gLo, P.gHi) : '') + kpi('산 뒤 평가액', money(P1.V)) + '</div>';
     }
     var sumNote = B.src === 'saved' && Math.abs(T.sum - 100) > 0.05 ? note('목표 비중의 합이 ' + T.sum.toFixed(1) + '%입니다. 100%가 되도록 같은 비율로 맞춰 계산했습니다.') : '';
     var form = '<div class="fgrid"><label>새로 넣는 돈(' + (S.settings.cur === 'KRW' ? '원' : '달러') + ')<input type="number" min="0" step="any" data-chg="buyCash" value="' + esc(B.cash) + '" placeholder="' + (S.settings.cur === 'KRW' ? '1000000' : '1000') + '"></label></div>' +
@@ -215,7 +215,7 @@
         '<label>내 Finnhub 키(선택)<input type="text" data-chg="set" data-k="key" value="' + esc(st.key) + '" placeholder="비워 두면 사이트 기본값" autocomplete="off"></label></div>' +
         '<p class="cap">' + keyState + ' 환산한 원화 금액은 보기 편하라고 바꾼 값이고, 회수율 계산은 모두 달러 기준입니다. 성장률 기준은 그래프의 선, 히트맵, 목표 맞추기처럼 숫자 하나가 필요한 곳에 쓰이고, 표에는 늘 범위가 함께 나옵니다. 비교 금리를 비워 두면 한국은행 발표값(' + DATA.deposit.rate + '%, ' + esc(DATA.deposit.label) + ')을 씁니다.</p>') +
       panel('숫자의 출처와 계산 방법', '<ul class="plain"><li>종목 한 개의 회수율·성장률·회수 체력은 블로그의 <a target="_blank" rel="noopener" href="' + esc(CFG.blogBase + CFG.methodPost) + '">회수율 계산 기준</a>을 그대로 따릅니다. 처음이라면 <a target="_blank" rel="noopener" href="' + esc(CFG.blogBase + CFG.basicsPost) + '">회수율 기초글</a>부터 읽어 보세요.</li>' +
-        '<li>포트폴리오 회수율은 종목 회수율을 비중대로 더한 값입니다. 성장률은 성장률이 있는 종목끼리의 비중 가중 평균입니다.</li><li>몇 년 뒤의 회수율은 종목마다 따로 키운 뒤 비중대로 더합니다. 회수율이 0 이하이거나 성장률을 정할 수 없는 종목은 지금 값 그대로 둡니다.</li>' +
+        '<li>포트폴리오 회수율은 종목 회수율을 비중대로 더한 값입니다. 성장률은 성장률이 있는 종목끼리의 비중 가중 평균입니다.</li><li>애널리스트 전망은 다음 회계연도 주당이익 성장률 전망에 주식 수 변화를 반영해 회사 전체 이익 기준으로 바꾼 값입니다(카드 기준일). 한 해 전망이라 그 속도가 계속된다는 뜻은 아니고, 전망은 자주 바뀝니다. 포트폴리오의 애널리스트 전망은 전망이 있는 종목끼리의 비중 가중 평균이며, 보여 주기만 하고 다른 계산에는 쓰지 않습니다.</li><li>몇 년 뒤의 회수율은 종목마다 따로 키운 뒤 비중대로 더합니다. 회수율이 0 이하이거나 성장률을 정할 수 없는 종목은 지금 값 그대로 둡니다.</li>' +
         '<li>주가가 바뀌면 배당수익률만 다시 계산합니다. 주당배당, 주식수 감소율, 성장률은 카드 기준일의 값이고 분기 보고서가 나오면 바뀝니다.</li><li>시세는 Finnhub, 환율은 공개 환율 자료에서 받으며 조금 늦을 수 있습니다.</li></ul>' +
         '<div class="tw"><table class="tbl"><thead><tr><th>종목</th><th>숫자 기준일</th><th>기준 보고서</th><th>블로그 글</th></tr></thead><tbody>' + dataRows + '</tbody></table></div><p class="cap">자료를 만든 날: ' + esc(DATA.generated) + '</p>');
   };
@@ -227,8 +227,8 @@
     var s = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" font-family="Pretendard, \'Apple SD Gothic Neo\', \'Malgun Gothic\', sans-serif"><rect width="' + W + '" height="' + H + '" fill="#ffffff"/><rect width="' + W + '" height="96" fill="#1d4f91"/>' +
       t(48, 60, c.p.name, 34, 800, '#ffffff') + t(W - 48, 60, x.today() + ' 기준', 24, 400, '#d6e4f7', 'end') +
       t(48, 170, '회수율', 26, 600, '#5f6b7a') + t(48, 250, pct(P.y), 84, 800, '#2a78d6') + t(48, 296, (P.sd >= 0 ? '배당 ' + pct(P.dy) + ' + 자사주 ' + pct(P.sd) : '배당 ' + pct(P.dy) + ' − 주식 수 증가 ' + pct(-P.sd)), 24, 400, '#5f6b7a') +
-      t(48, 372, '성장률', 26, 600, '#5f6b7a') + t(48, 442, P.gLo != null ? rng(P.gLo, P.gHi) : '—', 64, 800, '#1d4f91') +
-      t(48, 520, '10년 후 회수율 ' + x.pfYN(P, 10) + ' (추정)', 26, 600) + t(48, 560, '정기예금 ' + pct(x.dep()) + ' · ' + x.verdict(P.y), 24, 400, '#5f6b7a') + t(600, 170, '비중', 26, 600, '#5f6b7a');
+      t(48, 372, '성장률', 26, 600, '#5f6b7a') + t(48, 442, P.gLo != null ? rng(P.gLo, P.gHi) : '—', 64, 800, '#1d4f91') + (P.gAn != null ? t(48, 478, '애널리스트 전망 ' + pct(P.gAn), 24, 700, '#1d4f91') : '') +
+      t(48, 530, '10년 후 회수율 ' + x.pfYN(P, 10) + ' (추정)', 26, 600) + t(48, 568, '정기예금 ' + pct(x.dep()) + ' · ' + x.verdict(P.y), 24, 400, '#5f6b7a') + t(600, 170, '비중', 26, 600, '#5f6b7a');
     top.forEach(function (it, i) { var yy = 200 + i * 58; s += t(600, yy + 26, it.m.s.name, 24, 600) + '<rect x="820" y="' + (yy + 6) + '" width="' + (250 * it.w / mx).toFixed(1) + '" height="26" rx="6" fill="#1d4f91"/>' + t(1152, yy + 26, pct(it.w), 24, 700, '#1f2933', 'end'); });
     return s + t(W - 48, H - 28, '회수율 포트폴리오 계산기 · 투자 권유가 아닙니다', 20, 400, '#5f6b7a', 'end') + '</svg>';
   }

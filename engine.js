@@ -5,6 +5,7 @@
    포트폴리오 계산(이 도구에서 더한 규칙):
      포트폴리오 회수율 = Σ 비중 × 회수율  (= 한 해에 돌려받는 몫의 합 ÷ 평가액)
      포트폴리오 성장률 = 성장률이 있는 종목끼리의 비중 가중 평균(낮은 쪽·높은 쪽 따로)
+     포트폴리오 애널리스트 전망 = 전망이 있는 종목끼리의 비중 가중 평균(표시용. 다른 계산에는 쓰지 않는다)
      N년 후 회수율 = Σ 비중 × 종목의 N년 후 회수율(종목마다 따로 키운 뒤 더한다)
      회수율이 0 이하이거나 성장률을 정할 수 없는 종목은 '지금 회수율 그대로' 둔다 */
 (function (root) {
@@ -22,6 +23,7 @@
     else { if (s.gA != null) gs.push(s.gA); if (s.gB != null) gs.push(s.gB); }
     var has = gs.length > 0;
     var gLo = has ? Math.min.apply(null, gs) : null, gHi = has ? Math.max.apply(null, gs) : null;
+    var gAn = s.kind === 'stock' && s.gB != null ? s.gB : null;   // 애널리스트 전망. 직접 입력 종목의 gB는 '높은 쪽'이라 전망이 아니다
     var mcap = s.shares ? p * s.shares / 1e6 : null;
     var stamina = null, why = null;
     if (s.base == null || !mcap) why = '자료 없음';
@@ -29,7 +31,7 @@
     else if (s.base <= 0) why = s.financial ? '최근 12개월 순이익이 적자' : '최근 12개월 FCF가 마이너스';
     else stamina = (s.base / mcap) / y;
     return {
-      s: s, price: p, dy: dy, sd: s.sd || 0, y: y, gLo: gLo, gHi: gHi, hasG: has, gUser: gOv != null && isFinite(gOv),
+      s: s, price: p, dy: dy, sd: s.sd || 0, y: y, gLo: gLo, gHi: gHi, gAn: gAn, hasG: has, gUser: gOv != null && isFinite(gOv),
       grows: y > 0 && has, mcap: mcap, stamina: stamina, staminaWhy: why,
       highG: has && gHi > HIGH_GROWTH
     };
@@ -60,18 +62,20 @@
       var v = r.value != null ? r.value : r.qty * r.m.price;
       V += v; return { m: r.m, qty: r.qty, value: v, cost: r.cost };
     });
-    var P = { V: V, items: items, y: 0, dy: 0, sd: 0, gLo: null, gHi: null, gCover: 0, fixedW: 0, div: 0 };
+    var P = { V: V, items: items, y: 0, dy: 0, sd: 0, gLo: null, gHi: null, gCover: 0, gAn: null, gAnCover: 0, fixedW: 0, div: 0 };
     if (!(V > 0)) return P;
-    var gw = 0, glo = 0, ghi = 0;
+    var gw = 0, glo = 0, ghi = 0, aw = 0, ga = 0;
     items.forEach(function (it) {
       it.w = it.value / V;
       P.y += it.w * it.m.y; P.dy += it.w * it.m.dy; P.sd += it.w * it.m.sd;
       if (it.m.hasG) { gw += it.w; glo += it.w * it.m.gLo; ghi += it.w * it.m.gHi; }
+      if (it.m.gAn != null) { aw += it.w; ga += it.w * it.m.gAn; }
       if (!it.m.grows) P.fixedW += it.w;
       P.div += (it.qty != null ? it.qty : it.value / it.m.price) * (it.m.s.dps || 0);
     });
     if (gw > 0) { P.gLo = glo / gw; P.gHi = ghi / gw; }
-    P.gCover = gw;
+    if (aw > 0) P.gAn = ga / aw;
+    P.gCover = gw; P.gAnCover = aw;
     return P;
   }
   function pfYAfter(P, n, basis) {

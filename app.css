@@ -79,6 +79,14 @@ input.qty{width:96px;text-align:right;font-variant-numeric:tabular-nums}
 .kpi-s{font-size:12px;color:var(--sub);line-height:1.45;margin-top:2px}
 .yv{color:var(--blue)}
 .gv{color:var(--navy)}
+/* 애널리스트 전망 표시 */
+.an{display:inline-block;font-style:normal;background:var(--navy);color:#fff;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:800;line-height:1.7;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:0}
+.an i{font-style:normal;font-weight:500;margin-right:5px;color:#d6e4f7}
+.an-w{margin-top:3px;line-height:1.5}
+.ax .an{font-size:14.5px;padding:2px 12px;margin:3px 0 4px}
+.ax small{display:block}
+.book-an{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:8px 22px 4px;font-size:13.5px;color:var(--sub)}
+.book-an .an{font-size:16px;padding:3px 14px}
 /* 패널 */
 .panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;margin-bottom:18px;min-width:0}
 .panel-h{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin-bottom:6px}
